@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Royal Menu | القائمة الملكية الفاخرة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght=700&family=Cairo:wght=400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --gold: #c5a059; --dark: #1a0f08; --bg-color: #fcfbf7; --dark-gold: #8e6d2f; --danger: #c0392b; --success: #27ae60; }
+        body { margin: 0; background: var(--bg-color); color: #2c2c2c; font-family: 'Cairo', sans-serif; scroll-behavior: smooth; -webkit-user-select: none; user-select: none; }
+        
+        .royal-header { padding: 40px 20px 20px; text-align: center; background-color: var(--dark); position: relative; overflow: hidden; color: var(--gold); clip-path: ellipse(150% 100% at 50% 0%); border-bottom: 2px solid var(--gold); }
+        .royal-header h1 { font-family: 'Amiri', serif; font-size: 2.5rem; margin: 0; text-shadow: 2px 2px 8px rgba(0,0,0,0.8); }
+        .table-badge-top { background: var(--gold); color: var(--dark); font-weight: bold; padding: 4px 15px; border-radius: 15px; font-size: 13px; display: inline-block; margin-top: 10px; }
+
+        .best-seller-section { padding: 20px 0; }
+        .best-seller-container { display: flex; overflow-x: auto; gap: 15px; padding: 10px 20px; scrollbar-width: none; }
+        .best-seller-container::-webkit-scrollbar { display: none; }
+        .best-card { min-width: 170px; background: white; border-radius: 20px; border: 1.5px solid var(--gold); padding: 15px; text-align: center; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .best-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--gold); color: white; padding: 2px 12px; border-radius: 10px; font-size: 0.7rem; font-weight: bold; }
+        
+        .scroll-indicator-wrapper { width: 80%; background: #eee; height: 4px; border-radius: 2px; margin: 8px auto 0 auto; position: relative; overflow: hidden; }
+        .scroll-indicator-bar { background: var(--gold); width: 30%; height: 100%; position: absolute; left: 0; transition: left 0.1s; }
+
+        .nav-container { position: sticky; top: 0; background: rgba(252, 251, 247, 0.95); backdrop-filter: blur(10px); z-index: 1000; padding: 15px 0; display: flex; overflow-x: auto; gap: 10px; padding-inline: 15px; border-bottom: 1px solid rgba(197, 160, 89, 0.2); scrollbar-width: none; }
+        .nav-container::-webkit-scrollbar { display: none; }
+        .nav-btn { padding: 8px 20px; background: white; border: 1px solid var(--gold); border-radius: 25px; color: var(--dark-gold); white-space: nowrap; font-size: 0.9rem; font-weight: bold; cursor: pointer; }
+        
+        .item-card { background: white; margin: 15px; padding: 15px; border-radius: 18px; border: 1px solid rgba(197, 160, 89, 0.15); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .qty-box { display: flex; align-items: center; background: #f1f1f1; border-radius: 12px; padding: 4px; }
+        .btn-qty { border: none; background: none; color: var(--dark-gold); font-size: 1.4rem; font-weight: bold; width: 30px; cursor: pointer; }
+        
+        .cart-bar { position: fixed; bottom: 20px; left: 15px; right: 15px; background: var(--dark); border-radius: 20px; padding: 15px 25px; display: none; justify-content: space-between; align-items: center; z-index: 900; box-shadow: 0 10px 30px rgba(0,0,0,0.3); cursor: pointer; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 15, 8, 0.75); z-index: 5000; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
+        .modal-box { background: var(--bg-color); width: 85%; max-width: 400px; border-radius: 25px; border: 3px solid var(--gold); overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.5); animation: royalPop 0.2s ease-out; }
+        @keyframes royalPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .btn-full { width: 100%; padding: 14px; border-radius: 15px; font-weight: bold; border: none; cursor: pointer; margin-top: 10px; font-family: inherit; font-size: 15px; }
+        .btn-main { background: var(--dark); color: var(--gold); }
+        .btn-sub { background: #f0f0f0; color: #666; }
+        
+        .service-item-row { display: flex; justify-content: space-between; background: #f4eade; color: #5a4225; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; font-weight: bold; }
+
+        .waiter-actions-container { position: fixed; left: 15px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 950; display: none; }
+        .waiter-btn { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--gold); background: var(--dark); color: var(--gold); display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.4); cursor: pointer; font-size: 20px; transition: transform 0.2s; }
+        .waiter-btn span { font-size: 10px; font-weight: bold; margin-top: -1px; color: #fff; }
+        .waiter-btn:active { transform: scale(0.9); }
+    </style>
+</head>
+<body onclick="activateNavigation()">
+
+<div id="mainUI">
+    <header class="royal-header">
+        <h1 id="resNameHeader">المطعم الملكي</h1>
+        <p style="margin:5px 0 0 0;">صنع بشغف ليرضي ذوقك الرفيع</p>
+        <div class="table-badge-top" id="topTableBadge">جاري التعرف على الطاولة...</div>
+    </header>
+
+    <div class="best-seller-section" id="bestSellerWrapper" style="display:none;">
+        <h3 style="padding: 0 20px; margin-bottom: 5px;">🔥 الأكثر طلباً</h3>
+        <div id="bestSellersList" class="best-seller-container" onscroll="handleFavoriteScroll(this)"></div>
+        <div class="scroll-indicator-wrapper"><div class="scroll-indicator-bar" id="favScrollIndicator"></div></div>
+    </div>
+
+    <div id="navBar" class="nav-container"></div>
+    <div id="menuContent" style="padding-bottom: 120px;"></div>
+</div>
+
+<div class="waiter-actions-container" id="waiterFloatingPanel">
+    <div class="waiter-btn" onclick="triggerWaiterCall()">
+        🛎️
+        <span>نداء</span>
+    </div>
+</div>
+
+<div id="cartBar" class="cart-bar" onclick="openCart()">
+    <div style="color: white;">
+        <span id="cartCountTotal">0 أصناف</span>
+        <div style="color: var(--gold); font-weight: bold;">عرض السلة ومراجعة الطلب</div>
+    </div>
+    <div id="totalValBar" style="color: white; font-weight: bold;">0 ل.س</div>
+</div>
+
+<div id="cartModal" class="modal-overlay">
+    <div class="modal-box">
+        <div style="padding:15px; border-bottom:1px solid var(--gold); display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-family:'Amiri'; font-size: 1.4rem; font-weight: bold;">📋 تفاصيل سلة طلباتك</span>
+            <span onclick="closeCart()" style="cursor:pointer; font-size: 1.5rem;">✕</span>
+        </div>
+        
+        <div style="padding: 15px 20px 0 20px;">
+            <div id="mandatoryServicesArea"></div>
+        </div>
+
+        <div id="cartItemsList" style="padding: 0 20px 20px 20px; max-height: 35vh; overflow-y: auto;"></div>
+        
+        <div style="padding: 20px; background: white; border-top: 1px solid #eee;">
+            <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:15px; font-size: 17px;" id="modalTotalContainer">
+                <span>المجموع الإجمالي:</span>
+                <span id="modalTotal" style="color:var(--dark-gold);">0 ل.س</span>
+            </div>
+            <button id="submitOrderBtn" class="btn-full btn-main" style="background:var(--success); color:white; border:none;" onclick="submitOrderToKitchen()">تأكيد وإرسال الإضافات للمطبخ 🚀</button>
+            <button class="btn-full btn-sub" id="clearCartBtn" onclick="openClearModal()">تفريغ السلة الحالية</button>
+        </div>
+    </div>
+</div>
+
+<div id="royalCustomAlert" class="modal-overlay">
+    <div class="modal-box" style="padding:25px; text-align:center;">
+        <h3 id="alertModalTitle" style="font-family:'Amiri'; font-size: 1.6rem; margin-top:0; color:var(--dark);">تنبيه النظام</h3>
+        <p id="alertModalBody" style="color:#555; font-size:14px; line-height:1.6; margin-bottom:20px;"></p>
+        <button class="btn-full btn-main" onclick="closeRoyalAlert()">حسناً، مفهوم</button>
+    </div>
+</div>
+
+<div id="exitConfirmModal" class="modal-overlay">
+    <div class="modal-box" style="padding: 25px; text-align: center;">
+        <h3 style="font-family:'Amiri'; font-size: 1.8rem;">نورتنا بزيارتك الكريمة!</h3>
+        <p style="color:#666;">هل تريد مغادرة المنيو فعلاً؟</p>
+        <button class="btn-full btn-main" onclick="confirmExit()">خروج نهائي</button>
+        <button class="btn-full btn-sub" onclick="closeExitModal()">البقاء في المنيو</button>
+    </div>
+</div>
+
+<div id="clearConfirmModal" class="modal-overlay">
+    <div class="modal-box" style="padding: 25px; text-align: center;">
+        <h3 style="font-family:'Amiri';">هل تود تفريغ السلة؟</h3>
+        <button class="btn-full btn-main" style="background:#d32f2f; color:white;" onclick="clearCartNow()">نعم، احذف الأصناف</button>
+        <button class="btn-full btn-sub" onclick="closeClearModal()">تراجع</button>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDDgvfCKmvwDB_rDRZBg5_YtV8yNnRqlWo",
+        authDomain: "menu-54366.firebaseapp.com",
+        databaseURL: "https://menu-54366-default-rtdb.firebaseio.com",
+        projectId: "menu-54366",
+        storageBucket: "menu-54366.firebasestorage.app",
+        messagingSenderId: "839309595796",
+        appId: "1:839309595796:web:2084d5a1f1134659021081"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    let myTableNumber = "0"; // القيمة الافتراضية في حال فُتح الرابط بدون رقم
+    let cats = [], items = [];
+    let cart = [];
+    let sentItems = []; 
+    let tableServices = { tissue: 0, water: 0, general: 0, booking: 0, match: 0, customName: "", customPrice: 0 };
+    let globalSettings = { hidePrices: false, legacyMode: false, disableCalls: false };
+
+    // [التقاط أوتوماتيكي] قراءة رقم الطاولة فور تحميل المنيو مباشرة
+    window.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tableParam = urlParams.get('table');
+
+        if (tableParam && !isNaN(tableParam) && tableParam.trim() !== "") {
+            myTableNumber = tableParam.trim();
+            document.getElementById('topTableBadge').innerText = `الطاولة رقم: ${myTableNumber}`;
+        } else {
+            document.getElementById('topTableBadge').innerText = `طاولة عامة / سفري`;
+        }
+        
+        // تشغيل التطبيق والربط مع السيرفر مباشرة
+        initMenuApp(); 
+        document.getElementById('waiterFloatingPanel').style.display = 'flex';
+    });
+
+    function showRoyalAlert(title, message) {
+        document.getElementById('alertModalTitle').innerText = title;
+        document.getElementById('alertModalBody').innerHTML = message;
+        document.getElementById('royalCustomAlert').style.display = 'flex';
+    }
+    function closeRoyalAlert() { document.getElementById('royalCustomAlert').style.display = 'none'; }
+
+    function handleFavoriteScroll(el) {
+        const bar = document.getElementById('favScrollIndicator');
+        if(!el || !bar) return;
+        let percentage = (el.scrollLeft / (el.scrollWidth - el.clientWidth)) * 100;
+        bar.style.left = `${Math.abs(percentage)}%`;
+    }
+
+    function initMenuApp() {
+        database.ref('settings').on('value', (snapshot) => {
+            if(snapshot.exists()) {
+                let data = snapshot.val();
+                globalSettings.hidePrices = data.hidePrices || false;
+                globalSettings.legacyMode = data.legacyMode || false;
+                globalSettings.disableCalls = data.disableCalls || false;
+                if(data.tableServices) tableServices = data.tableServices;
+                
+                document.getElementById('waiterFloatingPanel').style.display = globalSettings.disableCalls ? 'none' : 'flex';
+                updateUI();
+                renderMenuUI();
+            }
+        });
+
+        database.ref('orders').on('value', (snapshot) => {
+            sentItems = [];
+            if(snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    let order = child.val();
+                    if(order.table === myTableNumber) {
+                        if(order.items) {
+                            order.items.forEach(item => {
+                                let ex = sentItems.find(i => i.name === item.name);
+                                if(ex) ex.qty += item.qty; 
+                                else sentItems.push({ name: item.name, qty: item.qty, price: item.price });
+                            });
+                        }
+                    }
+                });
+            }
+            updateUI();
+        });
+
+        database.ref('menu').on('value', (snapshot) => {
+            const data = snapshot.val() || {};
+            cats = []; if (data.categories) { for (let id in data.categories) cats.push({ id, ...data.categories[id] }); }
+            items = []; if (data.items) { for (let id in data.items) items.push({ id, ...data.items[id] }); }
+            renderMenuUI();
+        });
+    }
+
+    function renderMenuUI() {
+        const nav = document.getElementById('navBar');
+        const content = document.getElementById('menuContent');
+        const bestSellers = document.getElementById('bestSellersList');
+        const bestWrapper = document.getElementById('bestSellerWrapper');
+        
+        nav.innerHTML = ""; content.innerHTML = ""; bestSellers.innerHTML = "";
+
+        const bestItems = items.filter(i => i.best === true && i.available !== false);
+        if(bestItems.length > 0) {
+            bestWrapper.style.display = 'block';
+            bestItems.forEach(item => {
+                let priceText = globalSettings.hidePrices ? '' : `<span style="color:var(--dark-gold); font-size:0.9rem; display:block; margin-bottom:10px;">${Number(item.price).toLocaleString()} ل.س</span>`;
+                let actionButton = globalSettings.legacyMode ? '' : `<button class="btn-full btn-main" style="padding:8px; font-size:0.8rem; margin-top:0;" onclick="add('${item.id}', '${item.name}', ${item.price}, this)">إضافة للسلة</button>`;
+                
+                bestSellers.innerHTML += `
+                    <div class="best-card">
+                        <div class="best-badge">BEST</div>
+                        <b style="display:block; margin-top:10px; font-size:15px;">${item.name}</b>
+                        ${priceText}
+                        ${actionButton}
+                    </div>`;
+            });
+            setTimeout(() => { handleFavoriteScroll(bestSellers); }, 200);
+        } else { bestWrapper.style.display = 'none'; }
+
+        cats.forEach(cat => {
+            const filteredItems = items.filter(i => i.category === cat.id && i.available !== false);
+            if(filteredItems.length > 0) {
+                const secId = "sec-" + cat.id;
+                nav.innerHTML += `<div class="nav-btn" onclick="document.getElementById('${secId}').scrollIntoView();">${cat.name}</div>`;
+                
+                let html = `<div id="${secId}"><h2 style="padding:20px 15px 5px; font-family:'Amiri'; font-size:1.6rem; color:var(--dark); border-bottom: 1px dashed rgba(197,160,89,0.3); margin-inline:15px;">${cat.name}</h2>`;
+                filteredItems.forEach(item => {
+                    let itemPriceDisplay = globalSettings.hidePrices ? '' : `<span style="color:var(--dark-gold); font-weight:bold; font-size:14px;">${Number(item.price).toLocaleString()} ل.س</span>`;
+                    let interactiveControls = globalSettings.legacyMode ? '' : `
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div class="qty-box">
+                                <button class="btn-qty" onclick="changeQty(this, 1)">+</button>
+                                <span class="qty-num" style="width:25px; text-align:center; font-weight:bold;">1</span>
+                                <button class="btn-qty" onclick="changeQty(this, -1)">-</button>
+                            </div>
+                            <button onclick="add('${item.id}', '${item.name}', ${item.price}, this)" style="background:var(--dark); color:var(--gold); border:none; padding:10px 14px; border-radius:12px; font-weight:bold; font-family:inherit; cursor:pointer;">إضافة</button>
+                        </div>`;
+
+                    html += `
+                    <div class="item-card">
+                        <div style="text-align:right;">
+                            <b style="font-size:16px;">${item.name}</b><br>
+                            ${itemPriceDisplay}
+                        </div>
+                        ${interactiveControls}
+                    </div>`;
+                });
+                content.innerHTML += html + `</div>`;
+            }
+        });
+    }
+
+    window.changeQty = (btn, d) => { 
+        let s = btn.parentElement.querySelector('.qty-num'); 
+        let v = parseInt(s.innerText) + d; 
+        if(v >= 1) s.innerText = v; 
+    };
+
+    window.add = (id, n, p, btn) => {
+        let qEl = btn.parentElement.querySelector('.qty-num');
+        let q = qEl ? parseInt(qEl.innerText) : 1;
+        let ex = cart.find(i => i.id === id);
+        if(ex) ex.q += q; else cart.push({id, n, p, q});
+        updateUI();
+        if(qEl) qEl.innerText = "1";
+        btn.innerText = "تم ✓";
+        setTimeout(() => { btn.innerText = "إضافة"; }, 800);
+    };
+
+    function updateUI() {
+        if(globalSettings.legacyMode) {
+            document.getElementById('cartBar').style.display = 'none';
+            document.getElementById('waiterFloatingPanel').style.bottom = '20px';
+            return;
+        }
+
+        const hasNew = cart.length > 0;
+        const hasSent = sentItems.length > 0;
+        document.getElementById('cartBar').style.display = (hasNew || hasSent) ? 'flex' : 'none';
+        document.getElementById('waiterFloatingPanel').style.bottom = (hasNew || hasSent) ? '100px' : '20px';
+        
+        let newTotal = cart.reduce((s, i) => s + (i.p * i.q), 0);
+        let sentTotal = sentItems.reduce((s, i) => s + (i.price * i.qty), 0);
+        
+        let totalServices = 0;
+        if(hasNew || hasSent) {
+            totalServices = (Number(tableServices.tissue) || 0) + 
+                            (Number(tableServices.water) || 0) + 
+                            (Number(tableServices.general) || 0) +
+                            (Number(tableServices.booking) || 0) +
+                            (Number(tableServices.match) || 0) +
+                            (Number(tableServices.customPrice) || 0);
+        }
+        
+        let finalGrandTotal = newTotal + sentTotal + totalServices;
+        let totalItemsCount = cart.length + sentItems.reduce((s,i)=>s+i.qty, 0);
+        document.getElementById('cartCountTotal').innerText = `${totalItemsCount} مواد (نشطة وقيد التحضير)`;
+        
+        if (globalSettings.hidePrices) {
+            document.getElementById('totalValBar').innerText = "جاري الحساب";
+            document.getElementById('modalTotalContainer').style.display = 'none';
+        } else {
+            document.getElementById('modalTotalContainer').style.display = 'flex';
+            document.getElementById('totalValBar').innerText = finalGrandTotal.toLocaleString() + " ل.س";
+            document.getElementById('modalTotal').innerText = finalGrandTotal.toLocaleString() + " ل.س";
+        }
+    }
+
+    window.openCart = () => { if(!globalSettings.legacyMode) { renderCart(); document.getElementById('cartModal').style.display = 'flex'; } };
+    window.closeCart = () => document.getElementById('cartModal').style.display = 'none';
+
+    function renderCart() {
+        const sArea = document.getElementById('mandatoryServicesArea');
+        if((cart.length > 0 || sentItems.length > 0) && !globalSettings.hidePrices) {
+            sArea.innerHTML = `
+                <div style="font-size: 12px; color: #777; margin-bottom: 5px; font-weight: bold;">⚙️ خدمات إجبارية وضيافة الطاولة الحالية:</div>
+                ${tableServices.tissue ? `<div class="service-item-row"><span>كفر محارم طاولة</span> <span>${Number(tableServices.tissue).toLocaleString()} ل.س</span></div>` : ''}
+                ${tableServices.water ? `<div class="service-item-row"><span>مياه ضيافة</span> <span>${Number(tableServices.water).toLocaleString()} ل.س</span></div>` : ''}
+                ${tableServices.general ? `<div class="service-item-row"><span>بدل خدمة صالون عامة</span> <span>${Number(tableServices.general).toLocaleString()} ل.س</span></div>` : ''}
+                ${tableServices.booking ? `<div class="service-item-row"><span>رسوم حجز طاولة</span> <span>${Number(tableServices.booking).toLocaleString()} ل.س</span></div>` : ''}
+                ${tableServices.match ? `<div class="service-item-row"><span>رسوم سهرة / مباراة</span> <span>${Number(tableServices.match).toLocaleString()} ل.س</span></div>` : ''}
+                ${tableServices.customName && tableServices.customPrice ? `<div class="service-item-row"><span>${tableServices.customName}</span> <span>${Number(tableServices.customPrice).toLocaleString()} ل.س</span></div>` : ''}
+            `;
+        } else { sArea.innerHTML = ""; }
+
+        const list = document.getElementById('cartItemsList');
+        let htmlContent = "";
+
+        if(sentItems.length > 0) {
+            htmlContent += `<div style="font-size: 12px; color: var(--danger); margin-top:10px; font-weight: bold; border-bottom: 1px solid #ddd; padding-bottom: 5px;">⏳ أصناف جاري تحضيرها بالمطبخ (مقفلة):</div>`;
+            sentItems.forEach(item => {
+                htmlContent += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; background: #fff8f8; padding: 8px 10px; border-radius: 8px; border-right: 4px solid var(--danger);">
+                        <div><b>${item.name}</b><br><small style="color:#777;">${globalSettings.hidePrices ? 'حسب الجرد' : (item.price * item.qty).toLocaleString() + ' ل.س'}</small></div>
+                        <div style="background: var(--dark); color: var(--gold); padding: 4px 14px; border-radius: 8px; font-weight: bold; font-size: 13px;">الكمية: ${item.qty}</div>
+                    </div>`;
+            });
+        }
+
+        if(cart.length > 0) {
+            htmlContent += `<div style="font-size: 12px; color: var(--success); margin-top:15px; font-weight: bold; border-bottom: 1px solid #ddd; padding-bottom: 5px;">🛒 إضافات جديدة للطلب:</div>`;
+            cart.forEach((item, idx) => {
+                htmlContent += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; background: #fbfdfb; padding: 6px 10px; border-radius: 8px; border-right: 4px solid var(--success);">
+                        <div><b>${item.n}</b><br><small style="color:#777;">${globalSettings.hidePrices ? 'حسب الجرد' : (item.p*item.q).toLocaleString() + ' ل.س'}</small></div>
+                        <div class="qty-box">
+                            <button class="btn-qty" onclick="updateCartQty(${idx}, 1)">+</button>
+                            <span style="width:30px; text-align:center; font-weight:bold;">${item.q}</span>
+                            <button class="btn-qty" onclick="updateCartQty(${idx}, -1)">-</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        list.innerHTML = htmlContent;
+        
+        document.getElementById('submitOrderBtn').disabled = (cart.length === 0);
+        document.getElementById('submitOrderBtn').style.opacity = (cart.length === 0) ? "0.4" : "1";
+        document.getElementById('submitOrderBtn').innerText = (cart.length === 0) ? "أضف أصنافاً جديدة للإرسال" : "تأكيد وإرسال الإضافات للمطبخ 🚀";
+        document.getElementById('clearCartBtn').style.display = (cart.length === 0) ? "none" : "block";
+    }
+
+    window.updateCartQty = (idx, d) => { cart[idx].q += d; if(cart[idx].q <= 0) cart.splice(idx, 1); renderCart(); updateUI(); };
+
+    window.submitOrderToKitchen = () => {
+        if(cart.length === 0) return;
+
+        let activeServices = [];
+        if(tableServices.tissue) activeServices.push({name: "كفر محارم", price: tableServices.tissue});
+        if(tableServices.water) activeServices.push({name: "مياه ضيافة", price: tableServices.water});
+        if(tableServices.general) activeServices.push({name: "بدل خدمة عامة", price: tableServices.general});
+        if(tableServices.booking) activeServices.push({name: "رسوم حجز طاولة", price: tableServices.booking});
+        if(tableServices.match) activeServices.push({name: "رسوم سهرة/مباراة", price: tableServices.match});
+        if(tableServices.customName && tableServices.customPrice) activeServices.push({name: tableServices.customName, price: tableServices.customPrice});
+
+        const orderRef = database.ref('orders').push();
+        orderRef.set({
+            table: myTableNumber,
+            items: cart.map(i => ({ name: i.n, qty: i.q, price: i.p })),
+            services: activeServices,
+            totalPrice: globalSettings.hidePrices ? "مخفي إدارياً" : document.getElementById('modalTotal').innerText,
+            time: new Date().toLocaleTimeString('ar-SY', {hour: '2-digit', minute:'2-digit'}),
+            status: "pending"
+        }).then(() => {
+            showRoyalAlert("🚀 تم إرسال الإضافات", "تم إرسال طلباتك الجديدة بنجاح إلى المطبخ مباشرة! جاري التحضير ودمجها بفاتورتك..");
+            cart = [];
+            updateUI();
+            closeCart();
+        }).catch(err => {
+            showRoyalAlert("✕ عذراً يا فندم", "حدث خطأ بالاتصال، الرجاء المحاولة مرة أخرى.");
+        });
+    };
+
+    window.triggerWaiterCall = () => {
+        if(globalSettings.disableCalls) return;
+        const callRef = database.ref('calls').push();
+        callRef.set({
+            table: myTableNumber,
+            type: "طلب حضور ويتر 🔔",
+            time: new Date().toLocaleTimeString('ar-SY', {hour: '2-digit', minute:'2-digit'}),
+            status: "pending"
+        }).then(() => {
+            showRoyalAlert("🛎️ تم إرسال النداء بنجاح", "الويتر في طريقه إلى الطاولة رقم " + myTableNumber + " الآن لخدمتك.");
+        });
+    };
+    
+    let isNavProtected = false;
+    window.activateNavigation = function() { if (isNavProtected) return; isNavProtected = true; window.history.pushState({ protected: true }, ""); };
+    window.onpopstate = function() { document.getElementById('exitConfirmModal').style.display = 'flex'; window.history.pushState({ protected: true }, ""); };
+    window.confirmExit = () => { window.onpopstate = null; window.location.replace("about:blank"); };
+    window.closeExitModal = () => document.getElementById('exitConfirmModal').style.display = 'none';
+    window.openClearModal = () => document.getElementById('clearConfirmModal').style.display = 'flex';
+    window.closeClearModal = () => document.getElementById('clearConfirmModal').style.display = 'none';
+    window.clearCartNow = () => { cart = []; updateUI(); closeClearModal(); closeCart(); };
+</script>
+</body>
+</html>
